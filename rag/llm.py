@@ -50,6 +50,8 @@ class GeminiLLM:
             fallbacks = [m.strip() for m in os.environ.get("FAIRCLICK_LLM_FALLBACKS", DEFAULT_FALLBACKS).split(",")]
         self.models = [self.model] + [m for m in fallbacks if m and m != self.model]
         self.last_model: Optional[str] = None
+        self.skipped: dict[str, str] = {}
+        """model -> reason; models given up on for the rest of this run."""
         self.name = f"gemini:{self.model}"
         self.max_retries = max_retries
         self.base_delay = base_delay
@@ -76,9 +78,13 @@ class GeminiLLM:
             return cfg
 
     def generate_json(self, system: str, prompt: str, schema: dict) -> dict:
-        """Try the main model, then each fallback model if it is overloaded or unavailable."""
+        """Try the main model, then each fallback. A model that runs out of quota, is missing or stays
+        overloaded is skipped for the rest of this run (so later pages don't wait on it again)."""
         errors = []
         for i, model in enumerate(self.models):
+            if model in self.skipped:
+                errors.append(f"{model}: skipped ({self.skipped[model]})")
+                continue
             try:
                 data = self._generate_with(model, system, prompt, schema, retries=self.max_retries if i == 0 else 1)
                 self.last_model = model
@@ -86,8 +92,10 @@ class GeminiLLM:
                     log.warning("LLM answered by fallback model %s", model)
                 return data
             except _ModelUnavailable as exc:
-                errors.append(f"{model}: {exc}")
-                continue
+                reason = str(exc)
+                self.skipped[model] = reason[:120]
+                log.warning("Skipping model %s for the rest of this run: %s", model, reason)
+                errors.append(f"{model}: {reason}")
         raise LLMError("LLM unavailable (" + "; ".join(errors) + "). Try later, or check FAIRCLICK_LLM_MODEL / "
                        "FAIRCLICK_LLM_FALLBACKS (python check_gemini.py lists your models). "
                        "Findings are marked unexplained.")

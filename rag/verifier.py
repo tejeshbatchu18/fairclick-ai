@@ -19,7 +19,7 @@ from detectors._common import DATE_RE
 from detectors._labels import WORKING_LABELS
 from detectors._registry import Candidate
 from rag.kb_build import KnowledgeBase
-from rag.retriever import RetrievalBundle
+from rag.retriever import RetrievalBundle, covers
 from scanner.models import Page, normalize_text
 
 LOW_CONFIDENCE_THRESHOLD = 0.5
@@ -129,7 +129,7 @@ class Verifier:
         if unknown:
             return Rejection(c.candidate_id, "V1", f"cited chunk(s) not retrieved for this candidate: {unknown}", raw)
         chunks = [retrieved[x] for x in cited]
-        if not any(ch.pattern in (pattern, None) for ch in chunks):
+        if not any(ch.pattern is None or covers(ch, pattern) for ch in chunks):
             return Rejection(c.candidate_id, "V1", "cited guideline chunks are about a different pattern", raw)
 
         quote = normalize_text(raw["page_quote"])                              # V2
@@ -241,7 +241,7 @@ def unexplained_finding(c: Candidate, b: Optional[RetrievalBundle], kb: Knowledg
     """Rule-only finding when the LLM is unavailable or skipped the candidate."""
     pattern = c.detector if c.detector in kb.labels() else "none"
     name = kb.display_name(pattern)
-    guides = [h.chunk for h in (b.guidelines if b else []) if h.chunk.pattern == pattern][:1]
+    guides = [h.chunk for h in (b.guidelines if b else []) if covers(h.chunk, pattern)][:1]
     quote = normalize_text(c.text) if page.contains_text(c.text) else ""
     return Finding(
         candidate_id=c.candidate_id, detector=c.detector, signal=c.signal, page_id=c.page_id,

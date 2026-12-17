@@ -148,3 +148,26 @@ def test_display_name_uses_official_when_mapped(kb_dir):
     kb = build_kb(kb_dir)
     assert kb.display_name("nagging") == "Nagging"
     assert kb.display_name("false_urgency") == WORKING_LABELS["false_urgency"]["title"]
+
+
+def test_official_annexure_loaded_and_every_label_mapped():
+    kb = build_kb()
+    assert kb.status.pending is False and kb.status.unmapped_labels == []
+    assert kb.status.guideline_files == ["ccpa_annexure1.txt"]
+    real = [c for c in kb.guidelines if not c.meta.get("placeholder")]
+    assert {c.meta["official_name"] for c in real} >= {"False Urgency", "Basket sneaking", "Drip pricing",
+                                                       "Interface interference", "Saas billing", "Rogue Malwares"}
+    fu = next(c for c in real if c.meta["official_name"] == "False Urgency")
+    assert set(fu.meta["labels"]) == {"false_urgency", "fake_scarcity", "countdown_reset"}
+    assert all(c.jurisdiction == "IN" and c.version == "2023-11-30" for c in real)
+    assert kb.display_name("fake_scarcity") == "False Urgency (scarcity / social-proof claim)"
+    assert kb.display_name("drip_pricing") == "Drip pricing"
+
+
+def test_shared_section_accepted_by_verifier_for_each_label(journey):
+    from rag.pipeline import analyze
+    from rag.retriever import Retriever
+    from tests.fakes import FakeLLM
+    r = analyze(journey, Retriever(build_kb()), FakeLLM())
+    assert r.rejected == [] and {f.detector for f in r.findings} >= {"false_urgency", "fake_scarcity",
+                                                                     "consent_asymmetry", "preselected_addon"}

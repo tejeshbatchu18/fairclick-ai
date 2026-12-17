@@ -26,7 +26,7 @@ pages ─► scanner (DOM, CSS, chunks) ─► 15 rule detectors ─► candidat
 |---|---|---|
 | 1 | Scanner: URL, pasted HTML, files; DOM, CSS, chunks; plug-in registry | Done |
 | 2 | 15 rule detectors (P0, P1, P2) | Done |
-| 3 | Knowledge base and hybrid retrieval | Done. **Official guideline text still to be added** |
+| 3 | Knowledge base and hybrid retrieval | Done. Official CCPA Annexure 1 text loaded (13 patterns) |
 | 4 | Batched LLM classifier and V1–V6 verifier | Done. **Live Gemini call not yet tested** |
 | 5 | Scoring | Done |
 | 6 | FastAPI, Streamlit UI, PDF, drafts, review queue | Done |
@@ -55,7 +55,9 @@ python -m pytest
 |---|---|
 | `GEMINI_API_KEY` | Gemini key for embeddings and explanations. Read from the environment or `.env` only; never printed, logged or committed. Without it FairClick still works: retrieval is keyword-only and findings are marked "unexplained". |
 | `FAIRCLICK_LLM_MODEL` | Gemini model (default `gemini-3.8-flash`). Free-tier names change; if you get a 404, set a current Flash model. |
+| `FAIRCLICK_LLM_FALLBACKS` | Models tried in order if the main one is overloaded (503), rate-limited (429) or missing (404). Default `gemini-3.5-flash,gemini-2.5-flash`; empty = no fallback. |
 | `FAIRCLICK_EMBED_MODEL` | Embedding model (default `gemini-embedding-001`). |
+| `FAIRCLICK_EMBED_BATCH` | Texts per embedding request (default 50). On a 429, FairClick waits as long as Google asks (up to 65 s). |
 | `FAIRCLICK_EMBEDDINGS=off` | Keep page text on your machine (keyword retrieval only). |
 | `FAIRCLICK_CACHE_DIR` | Cache, stored scans, feedback and rejected-findings log (default `.cache/`). |
 | `FAIRCLICK_BROWSER_CHANNEL=chrome` | Use your installed Chrome for the dynamic scan instead of Playwright's Chromium. |
@@ -69,6 +71,7 @@ uvicorn api:app --port 8000              # REST API: http://localhost:8000/docs
 python -m scanner --files mockshop/site_a/product.html mockshop/site_a/cart.html mockshop/site_a/checkout.html --analyze
 python audit.py --files mockshop/site_b/*.html --fail-on High     # exit 3 if risk is High or above
 python evaluation/run_eval.py
+python check_gemini.py                   # test your Gemini key and list the models it can use
 ```
 
 ### Web app (Streamlit)
@@ -176,7 +179,7 @@ It prints how each official section maps to a FairClick label and writes `kb/pat
 ## Limits
 
 - **Not legal advice; no real-world accuracy claims.** Every finding needs human review.
-- **Guideline text is not loaded yet.** Citations are placeholders marked `PENDING - load official text` until you add the official text.
+- **Guideline text:** `kb/guidelines/ccpa_annexure1.txt` holds Annexure 1 of the CCPA *Guidelines for Prevention and Regulation of Dark Patterns, 2023*, copied word for word from the Gazette notification (F. No. CCPA-1/1/2023-CCPA-(Reg), 30 Nov 2023). `kb/pattern_map.json` maps FairClick's 15 detectors to its 13 official patterns; one official pattern can cover several detectors (for example *False Urgency* covers countdowns and "only N left" claims). The Annexure itself says its illustrations are guidance only, not an interpretation of law.
 - **The live Gemini calls (LLM and embeddings) are tested only with fake clients.** The default model name may need changing.
 - **The detectors are rules for English wording.** Expect misses and false alarms on real sites.
 - **The static scan doesn't run JavaScript.** Use the dynamic scan (Playwright) for pages built in the browser.

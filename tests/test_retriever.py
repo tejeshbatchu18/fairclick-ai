@@ -6,7 +6,7 @@ import pytest
 from detectors import run_detectors
 from rag.kb_build import build_kb
 from rag.retriever import (TOP_EXAMPLES, TOP_GUIDELINES, TOP_PAGE, HybridIndex, Retriever, VectorIndex,
-                           build_query, rrf, tokenize)
+                           build_query, covers, rrf, tokenize)
 from scanner.models import Chunk
 from tests.fakes import FakeEmbedder
 
@@ -92,12 +92,12 @@ def test_bm25_retrieval_on_fixtures(scan):
     kb = build_kb()
     r = Retriever(kb)
     assert r.mode == "bm25"
-    assert any("not loaded" in w for w in r.warnings)  # pending KB surfaces as a warning
+    assert not any("not loaded" in w for w in r.warnings)  # official text is loaded
     bundles = r.retrieve(cands, journey)
     assert [b.candidate_id for b in bundles] == [c.candidate_id for c in cands]
     _check_bundles(bundles, journey, kb, full=False)
     for c, b in zip(cands, bundles):
-        assert b.guidelines[0].chunk.pattern == c.detector  # own pattern's guideline ranks first
+        assert covers(b.guidelines[0].chunk, c.detector)  # the official section for this pattern ranks first
         assert b.page[0].chunk.element_id == c.element_id or b.page[0].chunk.text == c.text
         assert b.page[0].ranks == {"own_element": 1}
         assert b.mode == "bm25"

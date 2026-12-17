@@ -37,10 +37,11 @@ def _upload(client, names=FILES, **form):
 
 def test_health_and_patterns(client):
     h = client.get("/health").json()
-    assert h["status"] == "ok" and h["llm"] is True and h["kb_pending"] is True
+    assert h["status"] == "ok" and h["llm"] is True and h["kb_pending"] is False
     pats = client.get("/patterns").json()
     assert len(pats) == 15 and {p["label"] for p in pats} >= {"drip_pricing", "nagging"}
-    assert next(p for p in pats if p["label"] == "drip_pricing")["weight"] == 3
+    dp = next(p for p in pats if p["label"] == "drip_pricing")
+    assert dp["weight"] == 3 and dp["official_name"] == "Drip pricing"
 
 
 def test_scan_files_full_report(client):
@@ -58,7 +59,9 @@ def test_scan_files_full_report(client):
     assert f["tag"] == "possible, needs review" and f["dom_snippet"].startswith("<")
     assert all(cid in rep["chunks"] for cid in f["guideline_chunk_ids"])
     assert rep["counts_by_pattern"]["drip_pricing"]["verified"] == 2
-    assert any("not loaded" in w for w in rep["warnings"])
+    assert not rep["kb_status"]["pending"] and not any(x["guideline_pending"] for x in rep["findings"])
+    cited = rep["chunks"][f["guideline_chunk_ids"][0]]
+    assert cited["source"].startswith("Guidelines for Prevention and Regulation of Dark Patterns, 2023")
 
 
 def test_same_input_same_id_and_score(client):

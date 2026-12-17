@@ -26,7 +26,7 @@ def test_app_loads_with_help_privacy_and_pending_banner(app):
     assert not app.exception
     md = " ".join(m.value for m in app.markdown)
     assert "Not legal advice" in md
-    assert any("Official guideline text is not loaded" in w.value for w in app.warning)
+    assert not any("Official guideline text is not loaded" in w.value for w in app.warning)  # loaded now
     assert any("Privacy" in i.value for i in app.info)
     assert [t.label for t in app.tabs] == ["URL", "Paste HTML", "Upload files", "Sample pages"]
 
@@ -50,4 +50,4 @@ def test_paste_scan_and_error(app):
     next(t for t in app.text_area if t.label == "Page source (HTML)").input("<button>No thanks, I hate saving money</button>").run()
     next(b for b in app.button if b.label == "Scan pasted HTML").click().run()
     assert not app.exception
-    assert any("Confirmshaming" in e.label for e in app.expander)
+    assert any("Confirm shaming" in e.label for e in app.expander)

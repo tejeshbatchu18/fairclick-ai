@@ -28,7 +28,7 @@ def test_clean_answers_all_verified(journey):
     for f in r.findings:
         assert f.status == "verified" and f.tag == "possible, needs review"
         assert "possible" in f.explanation.lower() and "needs review" in f.explanation.lower()
-        assert f.guideline_pending is True  # official text not loaded yet
+        assert f.guideline_pending is False  # cites the official Annexure 1 text
 
 
 # ---------------------------------------------------------------- V1
@@ -120,14 +120,15 @@ def test_v5_banned_sentence_removed(journey):
 def test_v5_all_banned_replaced_by_template(journey):
     r = run(journey, confirmshaming=lambda i: {**i, "explanation": "This is unlawful."})
     f = next(f for f in r.findings if f.detector == "confirmshaming")
-    assert f.explanation.startswith("This is a possible confirmshaming and needs review: the page shows")
+    assert f.explanation.startswith("This is a possible confirm shaming and needs review: the page shows")
     assert "explanation replaced by template" in f.rewritten
 
 
 def test_v5_missing_required_words_added(journey):
     r = run(journey, fake_scarcity=lambda i: {**i, "explanation": "The page claims low stock."})
     f = next(f for f in r.findings if f.detector == "fake_scarcity")
-    assert f.explanation == "Possible scarcity / social-proof claim, needs review: The page claims low stock."
+    assert f.explanation == ("Possible false urgency (scarcity / social-proof claim), needs review: "
+                             "The page claims low stock.")
 
 
 def test_v5_banned_advice_replaced(journey):

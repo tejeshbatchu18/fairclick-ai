@@ -11,6 +11,14 @@ from scanner.models import Journey, Page
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def _never_use_real_gemini(monkeypatch):
+    """Tests must never read the developer's .env or call the real Gemini API (costs quota, can hang)."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("rag.embeddings.load_env_file", lambda: None)
+    monkeypatch.setattr("rag.llm.load_env_file", lambda: None)
+
+
 @pytest.fixture()
 def fixtures_dir() -> Path:
     return FIXTURES

@@ -181,6 +181,11 @@ class RetrievalBundle:
                 "playbook": self.playbook.to_dict() if self.playbook else None}
 
 
+def covers(chunk: Chunk, label: str) -> bool:
+    """True if a guideline chunk is mapped to this FairClick label (one section can cover several)."""
+    return chunk.pattern == label or label in chunk.meta.get("labels", [])
+
+
 def build_query(c: Candidate) -> str:
     """Element text + nearby text + signal words + the detector's working title."""
     title = WORKING_LABELS.get(c.detector, {}).get("title", "")
@@ -232,7 +237,7 @@ class Retriever:
 
         bundles = []
         for c, q, qv in zip(candidates, queries, qvecs):
-            prior = [i for i, ch in enumerate(self.kb.guidelines) if ch.pattern == c.detector]
+            prior = [i for i, ch in enumerate(self.kb.guidelines) if covers(ch, c.detector)]
             guide = self.guideline_index.search(q, TOP_GUIDELINES, qv, prior=prior)
             ex = self.example_index.search(q, TOP_EXAMPLES, qv)
             own = self._own_chunk(c, chunks)

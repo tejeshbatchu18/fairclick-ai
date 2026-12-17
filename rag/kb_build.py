@@ -112,8 +112,13 @@ class KnowledgeBase:
         return list(WORKING_LABELS)
 
     def display_name(self, label: str) -> str:
-        """Official name when mapped, else the working title."""
-        return self.status.mapping.get(label) or WORKING_LABELS.get(label, {}).get("title", label)
+        """Official name when mapped (with the FairClick title if the section is shared), else the working title."""
+        title = WORKING_LABELS.get(label, {}).get("title", label)
+        official = self.status.mapping.get(label)
+        if not official:
+            return title
+        shared = sum(1 for h in self.status.mapping.values() if h == official) > 1
+        return f"{official} ({title.lower()})" if shared and official.lower() != title.lower() else official
 
 
 # ------------------------------------------------------------------ parsing
@@ -320,16 +325,18 @@ def build_kb(kb_dir: Path = KB_DIR) -> KnowledgeBase:
         except ValueError:
             warnings.append("kb/pattern_map.json is not valid JSON; ignored.")
     mapping, source = map_sections(sections, overrides)
-    label_by_heading = {h: label for label, h in mapping.items()}
+    labels_by_heading: dict[str, list[str]] = {}
+    for label, h in mapping.items():  # several FairClick labels may share one official section
+        labels_by_heading.setdefault(h, []).append(label)
 
     guidelines: list[Chunk] = []
     for n, s in enumerate(sections, start=1):
-        label = label_by_heading.get(s.heading)
+        labels = labels_by_heading.get(s.heading, [])
         guidelines.append(Chunk(
             id=f"guideline:{slug(Path(s.file).stem)}:{n}:{slug(s.heading)}",
-            kind="guideline", pattern=label, text=s.text, source=s.source, reference=s.reference,
-            jurisdiction=s.jurisdiction, version=s.version,
-            meta={"official_name": s.heading, "file": s.file, "placeholder": False},
+            kind="guideline", pattern=labels[0] if labels else None, text=s.text, source=s.source,
+            reference=s.reference, jurisdiction=s.jurisdiction, version=s.version,
+            meta={"official_name": s.heading, "file": s.file, "placeholder": False, "labels": labels},
         ))
     unmapped = [label for label in WORKING_LABELS if label not in mapping]
     guidelines.extend(_placeholder(label) for label in unmapped)
@@ -346,7 +353,7 @@ def build_kb(kb_dir: Path = KB_DIR) -> KnowledgeBase:
     status = KBStatus(
         pending=pending, message=message, guideline_files=files, sections=len(sections),
         mapping=mapping, mapping_source=source, unmapped_labels=unmapped,
-        unmatched_sections=[s.heading for s in sections if s.heading not in label_by_heading],
+        unmatched_sections=[s.heading for s in sections if s.heading not in labels_by_heading],
         warnings=warnings,
     )
     return KnowledgeBase(guidelines, _load_playbook(kb_dir / "playbook"), _load_examples(kb_dir / "examples"), status)
