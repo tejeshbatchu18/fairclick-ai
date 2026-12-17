@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-basket_sneaking-1",
+    "pattern": "basket_sneaking",
+    "text": "Extended warranty ₹1,999",
+    "context": "cart row; warranty box was pre-ticked on the product page",
+    "signal": "item_from_preselected_addon",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-basket_sneaking-2",
+    "pattern": "basket_sneaking",
+    "text": "Screen protector ₹299",
+    "context": "cart row; never offered on the product page",
+    "signal": "item_not_offered_on_product_page",
+    "note": "self-made example"
+  }
+]

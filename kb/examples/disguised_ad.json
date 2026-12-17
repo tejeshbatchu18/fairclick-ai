@@ -1,0 +1,10 @@
+[
+  {
+    "id": "ex-disguised_ad-1",
+    "pattern": "disguised_ad",
+    "text": "Download now",
+    "context": "rel=sponsored link styled as a button, no ad label",
+    "signal": "ad_styled_as_control",
+    "note": "self-made example"
+  }
+]

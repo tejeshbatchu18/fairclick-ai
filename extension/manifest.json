@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "FairClick AI",
+  "version": "1.0.0",
+  "description": "See the trick. Make the choice. Scan the current page for possible dark patterns (needs review, not legal advice).",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
+  "action": {"default_title": "Scan this page with FairClick", "default_popup": "popup.html"},
+  "background": {"service_worker": "background.js"}
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "ex-nagging-1",
+    "pattern": "nagging",
+    "text": "Install our app for faster checkout",
+    "context": "second popup after a newsletter popup",
+    "signal": "multiple_prompts",
+    "note": "self-made example"
+  }
+]

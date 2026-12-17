@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-fake_scarcity-1",
+    "pattern": "fake_scarcity",
+    "text": "Only 2 left in stock",
+    "context": "product page, under price",
+    "signal": "low_stock_claim",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-fake_scarcity-2",
+    "pattern": "fake_scarcity",
+    "text": "27 people are viewing this right now",
+    "context": "hotel listing",
+    "signal": "activity_claim",
+    "note": "self-made example"
+  }
+]

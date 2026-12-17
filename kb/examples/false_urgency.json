@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-false_urgency-1",
+    "pattern": "false_urgency",
+    "text": "Offer ends in 02:14:59",
+    "context": "countdown above the price, no end date given",
+    "signal": "countdown_timer",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-false_urgency-2",
+    "pattern": "false_urgency",
+    "text": "Hurry! Last chance at this price",
+    "context": "banner on product page, no date",
+    "signal": "urgency_wording",
+    "note": "self-made example"
+  }
+]

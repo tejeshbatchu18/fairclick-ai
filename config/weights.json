@@ -1,0 +1,24 @@
+{
+  "_comment": "Severity weights per pattern. The first eight come from the FairClick spec; the rest are project choices. score = round(100 * (1 - exp(-k * raw))), raw = sum(weight * confidence) over verified findings.",
+  "k": 0.30,
+  "low_confidence_threshold": 0.5,
+  "provisional_confidence": 0.5,
+  "bands": [[0, 24, "Low"], [25, 49, "Moderate"], [50, 74, "High"], [75, 100, "Very high"]],
+  "weights": {
+    "drip_pricing": 3,
+    "subscription_trap": 3,
+    "basket_sneaking": 3,
+    "false_urgency": 2,
+    "confirmshaming": 2,
+    "preselected_addon": 2,
+    "consent_asymmetry": 2,
+    "fake_scarcity": 1,
+    "hidden_optout": 2,
+    "trick_question": 2,
+    "forced_account": 1,
+    "bait_and_switch": 3,
+    "nagging": 1,
+    "disguised_ad": 1,
+    "countdown_reset": 2
+  }
+}

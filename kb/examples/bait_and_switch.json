@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-bait_and_switch-1",
+    "pattern": "bait_and_switch",
+    "text": "Volt X1 Laptop ₹52,999",
+    "context": "cart row; product page advertised ₹49,999",
+    "signal": "cart_price_higher_than_advertised",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-bait_and_switch-2",
+    "pattern": "bait_and_switch",
+    "text": "Volt X1 is no longer available, so we added the Volt X2 instead.",
+    "context": "cart notice",
+    "signal": "item_substituted",
+    "note": "self-made example"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-hidden_optout-1",
+    "pattern": "hidden_optout",
+    "text": "No thanks",
+    "context": "link with contrast 1.6:1 under a large Join button",
+    "signal": "low_contrast_optout",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-hidden_optout-2",
+    "pattern": "hidden_optout",
+    "text": "Skip",
+    "context": "9px link next to a 28px Upgrade button",
+    "signal": "tiny_optout",
+    "note": "self-made example"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-drip_pricing-1",
+    "pattern": "drip_pricing",
+    "text": "Convenience fee: ₹149",
+    "context": "appears only on checkout; not shown on product or cart",
+    "signal": "fee_first_shown_late",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-drip_pricing-2",
+    "pattern": "drip_pricing",
+    "text": "Total: ₹52,446",
+    "context": "cart total was ₹52,297",
+    "signal": "total_increased_across_pages",
+    "note": "self-made example"
+  }
+]

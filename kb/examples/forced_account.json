@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-forced_account-1",
+    "pattern": "forced_account",
+    "text": "Create a password",
+    "context": "required password field on checkout, no guest option",
+    "signal": "account_required_no_guest",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-forced_account-2",
+    "pattern": "forced_account",
+    "text": "Date of birth",
+    "context": "required field on checkout for a laptop order",
+    "signal": "unnecessary_required_field",
+    "note": "self-made example"
+  }
+]

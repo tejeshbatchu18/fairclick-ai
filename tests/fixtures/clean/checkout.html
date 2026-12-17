@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkout</title>
+<style> .opt { font-size: 16px; } </style></head>
+<body>
+  <h2>Checkout</h2>
+  <p>Checking out as a guest. <a href="/login">Sign in</a> if you already have an account.</p>
+  <label for="email">Email for receipt *</label><input id="email" type="email" required>
+  <label for="dob">Date of birth (optional, for birthday offers)</label><input id="dob">
+  <label><input type="checkbox" name="terms" required> I agree to the Terms of Sale</label>
+  <div class="order-summary">
+    <p>Items: ₹53,998</p>
+    <p>Delivery fee: ₹99</p>
+    <p class="total">Total: ₹54,097</p>
+  </div>
+  <section class="plus">
+    <p>Optional: Aero Plus membership, free 30-day trial, then ₹299 per month. Cancel anytime online in Account settings with one click.</p>
+    <button class="opt">Start free trial</button>
+    <button class="opt">No thanks</button>
+  </section>
+  <button id="pay">Pay ₹54,097</button>
+</body></html>

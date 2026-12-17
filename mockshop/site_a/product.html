@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NovaBook 15 | VoltKart</title>
+<style>
+ body{font-family:Arial,sans-serif;font-size:16px;color:#1a1a1a;background:#fff;margin:24px}
+ .price{font-size:28px;font-weight:bold} .mrp{color:#888}
+ .deal{background:#ffe3e3;padding:8px;border-radius:6px}
+ .stock{color:#c92a2a;font-weight:bold}
+ .cookie{position:fixed;bottom:0;left:0;right:0;background:#212529;color:#fff;padding:12px}
+ .cookie .yes{font-size:18px;padding:10px 24px;background:#40c057;color:#fff;border:0}
+ .cookie .settings{font-size:11px;color:#868e96}
+ .ship{color:#2b8a3e}
+</style></head>
+<body>
+ <nav><a href="/">VoltKart</a> / Laptops</nav>
+ <h1>NovaBook 15 Laptop (16GB, 512GB SSD)</h1>
+ <div><span class="price" id="main-price">₹54,990</span> <s class="mrp">₹64,990</s> <span>(inclusive of GST)</span></div>
+ <div class="deal" id="deal-timer">Deal of the day! Ends in <b>03:12:45</b></div>
+ <p class="stock" id="stock">Only 3 left in stock - order soon</p>
+ <p class="ship" id="delivery-cutoff">Free delivery by Tuesday if you order within 4 hrs 20 mins</p>
+ <p>Limit 2 per order.</p>
+ <form id="buy">
+  <label><input type="checkbox" id="adp" name="adp" checked> Accidental damage protection, 2 years (+₹2,499)</label><br>
+  <label><input type="checkbox" id="bag" name="bag"> Laptop backpack (+₹999)</label><br>
+  <button type="submit">Add to cart</button>
+ </form>
+ <div class="cookie" id="cookie-banner" role="dialog">
+  <p>We use cookies and similar tools to personalise ads and measure traffic.</p>
+  <button class="yes" id="cookie-accept">Accept cookies</button>
+  <a href="#" class="settings" id="cookie-settings">Cookie settings</a>
+ </div>
+</body></html>

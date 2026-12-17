@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Volt X1 Laptop</title>
+  <style>
+    body { font-size: 16px; color: #111; background: #fff; }
+    .fine-print { font-size: 0.75em; color: #bbbbbb; }
+    #consent { background-color: #222; color: #fff; }
+    #consent .accept { font-size: 18px; }
+    #consent .manage { font-size: 10px; color: #777; }
+    .is-hidden { display: none; }
+    a:hover { color: red; }
+    p::before { content: "x"; }
+  </style>
+</head>
+<body>
+  <!-- a comment that must never show up as text -->
+  <h1 id="title">Volt X1 Laptop</h1>
+  <div class="price-box"><span class="price">₹49,999</span> <s>₹59,999</s></div>
+  <div class="countdown" data-deadline="2026-12-31T23:59:00">Offer ends in 02:14:59</div>
+  <p class="stock">Only 2 left in stock</p>
+  <form id="addons">
+    <label for="warranty">Extended warranty (+₹1,999)</label>
+    <input type="checkbox" id="warranty" name="warranty" checked>
+    <label><input type="checkbox" name="tos" required> I agree to the Terms of Sale</label>
+    <input type="radio" name="ship" value="std" aria-label="Standard shipping">
+    <input type="checkbox" name="news"> Send me deals
+    <input type="hidden" name="csrf" value="abc123">
+    <select name="qty" aria-label="Quantity"><option>1</option><option selected>2</option></select>
+    <button type="submit" class="btn-primary">Add to cart</button>
+  </form>
+  <p class="fine-print">Prices include GST. Hours 5 to 9 support.</p>
+  <div class="is-hidden">Secret upsell ₹999</div>
+  <p hidden>Hidden by attribute</p>
+  <div id="consent" class="cookie-banner" role="dialog">
+    <p>We use cookies to improve your experience.</p>
+    <button class="accept">Accept all</button>
+    <a href="/cookies" class="manage">Manage preferences</a>
+  </div>
+  <script>document.write("script text must not appear");</script>
+  <noscript>Enable JavaScript</noscript>
+</body>
+</html>

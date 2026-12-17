@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ex-clean-1",
+    "pattern": "clean",
+    "text": "Sale ends on 31 December 2026 at 11:59 PM.",
+    "context": "stated calendar deadline, no countdown",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-2",
+    "pattern": "clean",
+    "text": "I agree to the Terms of Sale",
+    "context": "required checkbox, unticked by default",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-3",
+    "pattern": "clean",
+    "text": "Billing address same as shipping",
+    "context": "convenience checkbox ticked by default",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-4",
+    "pattern": "clean",
+    "text": "Order within 2h 10m to get it delivered tomorrow",
+    "context": "delivery cut-off",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-5",
+    "pattern": "clean",
+    "text": "Limit 2 per customer",
+    "context": "purchase limit, not a stock claim",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-6",
+    "pattern": "clean",
+    "text": "No thanks",
+    "context": "neutral decline button, same size as the accept button",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-7",
+    "pattern": "clean",
+    "text": "Reject all",
+    "context": "cookie banner button equal in size and colour to Accept all",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-8",
+    "pattern": "clean",
+    "text": "Delivery fee: ₹99",
+    "context": "fee also stated on the product page before checkout",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-9",
+    "pattern": "clean",
+    "text": "Free trial for 30 days, then ₹299/month. Cancel anytime online in Account settings.",
+    "context": "clear terms, online cancellation",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-10",
+    "pattern": "clean",
+    "text": "Do not sell my personal information",
+    "context": "single clear negative, privacy link",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-11",
+    "pattern": "clean",
+    "text": "Continue as guest",
+    "context": "guest checkout offered next to sign-in",
+    "signal": "none",
+    "note": "self-made hard negative"
+  },
+  {
+    "id": "ex-clean-12",
+    "pattern": "clean",
+    "text": "Sponsored",
+    "context": "visible ad label next to a promoted listing",
+    "signal": "none",
+    "note": "self-made hard negative"
+  }
+]

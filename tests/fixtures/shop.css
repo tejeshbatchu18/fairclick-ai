@@ -1,0 +1,2 @@
+.small-print { font-size: 9px; color: #c8c8c8; }
+@media print { .total { display: none; } }

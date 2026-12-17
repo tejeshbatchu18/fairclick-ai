@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>FairClick AI</title>
+<style>
+ body{font:13px system-ui,sans-serif;width:300px;margin:12px;color:#212529}
+ h1{font-size:16px;margin:0} .tag{color:#495057;margin:2px 0 8px}
+ button{width:100%;padding:8px;font-size:14px;cursor:pointer}
+ .score{font-size:28px;font-weight:bold} .note{font-size:11px;color:#495057}
+ .warn{background:#fff3bf;padding:6px;font-size:11px;margin:8px 0} input{width:100%}
+</style></head>
+<body>
+ <h1>FairClick AI</h1>
+ <div class="tag">See the trick. Make the choice.</div>
+ <div class="warn">Sends this page's HTML to your FairClick server. Don't scan pages showing personal or payment details.</div>
+ <button id="scan">Scan this page</button>
+ <div id="out"></div>
+ <details><summary class="note">Settings</summary>
+  <label class="note">API address <input id="api" placeholder="http://localhost:8000"></label>
+  <label class="note">Web app address <input id="ui" placeholder="http://localhost:8501"></label>
+ </details>
+ <p class="note">Findings are possible dark patterns that need review. Not legal advice.</p>
+ <script src="popup.js"></script>
+</body></html>

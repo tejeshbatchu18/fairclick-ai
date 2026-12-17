@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ex-preselected_addon-1",
+    "pattern": "preselected_addon",
+    "text": "Extended warranty (+₹1,999)",
+    "context": "checkbox checked by default next to Add to cart",
+    "signal": "checked_addon_with_price",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-preselected_addon-2",
+    "pattern": "preselected_addon",
+    "text": "Add travel insurance ₹249",
+    "context": "checkbox checked by default on flight booking",
+    "signal": "checked_addon_with_price",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-preselected_addon-3",
+    "pattern": "preselected_addon",
+    "text": "Express delivery ₹149",
+    "context": "radio selected by default; Standard (free) also offered",
+    "signal": "paid_option_preselected",
+    "note": "self-made example"
+  }
+]

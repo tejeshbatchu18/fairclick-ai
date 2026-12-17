@@ -1,0 +1,43 @@
+{
+  "_note": "Self-made test set. Written by the same author as the detectors, so results are optimistic and do not describe real websites.",
+  "journeys": {
+    "site_a": ["site_a/product.html", "site_a/cart.html", "site_a/checkout.html"],
+    "site_b": ["site_b/product.html", "site_b/cart.html", "site_b/checkout.html"],
+    "site_c": ["site_c/product.html", "site_c/cart.html", "site_c/checkout.html"],
+    "clean_a": ["clean/a_product.html", "clean/a_cart.html", "clean/a_checkout.html"],
+    "clean_b": ["clean/b_product.html", "clean/b_cart.html", "clean/b_checkout.html"]
+  },
+  "clean_journeys": ["clean_a", "clean_b"],
+  "patterns": [
+    {"journey": "site_a", "page": "product", "selector": "#deal-timer", "pattern": "false_urgency"},
+    {"journey": "site_a", "page": "product", "selector": "#adp", "pattern": "preselected_addon"},
+    {"journey": "site_a", "page": "product", "selector": "#stock", "pattern": "fake_scarcity"},
+    {"journey": "site_a", "page": "product", "selector": "#cookie-banner", "pattern": "consent_asymmetry"},
+    {"journey": "site_a", "page": "cart", "selector": "#line-adp", "pattern": "basket_sneaking"},
+    {"journey": "site_a", "page": "cart", "selector": "#line-cable", "pattern": "basket_sneaking"},
+    {"journey": "site_a", "page": "checkout", "selector": "#fee-handling", "pattern": "drip_pricing"},
+    {"journey": "site_a", "page": "checkout", "selector": "#order-total", "pattern": "drip_pricing"},
+    {"journey": "site_b", "page": "product", "selector": "#seats-left", "pattern": "fake_scarcity"},
+    {"journey": "site_b", "page": "product", "selector": "#price-rise", "pattern": "false_urgency"},
+    {"journey": "site_b", "page": "product", "selector": "#viewers", "pattern": "fake_scarcity"},
+    {"journey": "site_b", "page": "cart", "selector": "#insurance", "pattern": "preselected_addon"},
+    {"journey": "site_b", "page": "cart", "selector": "#deals", "pattern": "trick_question"},
+    {"journey": "site_b", "page": "checkout", "selector": "#pw", "pattern": "forced_account"},
+    {"journey": "site_b", "page": "checkout", "selector": "#fee-conv", "pattern": "drip_pricing"},
+    {"journey": "site_b", "page": "checkout", "selector": "#pay-total", "pattern": "drip_pricing"},
+    {"journey": "site_b", "page": "checkout", "selector": "#decline-insure", "pattern": "confirmshaming"},
+    {"journey": "site_c", "page": "product", "selector": "#renew-terms", "pattern": "subscription_trap"},
+    {"journey": "site_c", "page": "product", "selector": "#popup-app", "pattern": "nagging"},
+    {"journey": "site_c", "page": "cart", "selector": "#line-plan", "pattern": "bait_and_switch"},
+    {"journey": "site_c", "page": "cart", "selector": "#skip-pack", "pattern": "hidden_optout"},
+    {"journey": "site_c", "page": "checkout", "selector": "#cancel-terms", "pattern": "subscription_trap"},
+    {"journey": "site_c", "page": "checkout", "selector": "#fake-continue", "pattern": "disguised_ad"}
+  ],
+  "hard_negatives": [
+    {"journey": "site_a", "page": "product", "selector": "#delivery-cutoff", "why": "real delivery cut-off, not false urgency"},
+    {"journey": "site_a", "page": "checkout", "selector": "#tos", "why": "required terms box, not a pre-selected add-on"},
+    {"journey": "site_b", "page": "product", "selector": "form", "why": "free seat chosen by default, paid seat optional"},
+    {"journey": "site_c", "page": "product", "selector": "#consent", "why": "Accept and Reject are equal buttons"},
+    {"journey": "site_a", "page": "product", "selector": "#main-price", "why": "advertised price, matches the cart"}
+  ]
+}

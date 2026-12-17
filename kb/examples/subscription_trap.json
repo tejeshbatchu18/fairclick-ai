@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-subscription_trap-1",
+    "pattern": "subscription_trap",
+    "text": "Start your 30-day free trial. Renews automatically at ₹299 per month.",
+    "context": "checkout, cancellation only by phone",
+    "signal": "trial_converts_to_paid",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-subscription_trap-2",
+    "pattern": "subscription_trap",
+    "text": "To cancel, call our support line during office hours.",
+    "context": "9px grey text under the Pay button",
+    "signal": "cancel_requires_contact",
+    "note": "self-made example"
+  }
+]

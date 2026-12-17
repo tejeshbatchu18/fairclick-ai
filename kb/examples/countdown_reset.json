@@ -1,0 +1,10 @@
+[
+  {
+    "id": "ex-countdown_reset-1",
+    "pattern": "countdown_reset",
+    "text": "Offer ends in 00:10:00",
+    "context": "same value 120 seconds later on re-scan",
+    "signal": "countdown_did_not_run_down",
+    "note": "self-made example"
+  }
+]

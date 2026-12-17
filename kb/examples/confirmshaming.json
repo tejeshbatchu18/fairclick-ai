@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-confirmshaming-1",
+    "pattern": "confirmshaming",
+    "text": "No thanks, I don't like saving money",
+    "context": "decline link under a membership offer",
+    "signal": "guilt_wording_on_decline",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-confirmshaming-2",
+    "pattern": "confirmshaming",
+    "text": "I'd rather pay full price",
+    "context": "decline button in a discount popup",
+    "signal": "guilt_wording_on_decline",
+    "note": "self-made example"
+  }
+]

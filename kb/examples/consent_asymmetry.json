@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ex-consent_asymmetry-1",
+    "pattern": "consent_asymmetry",
+    "text": "Accept all",
+    "context": "cookie banner with Accept button and only a 'Manage preferences' link",
+    "signal": "no_equal_reject",
+    "note": "self-made example"
+  },
+  {
+    "id": "ex-consent_asymmetry-2",
+    "pattern": "consent_asymmetry",
+    "text": "Reject all",
+    "context": "10px grey link while Accept all is an 18px button",
+    "signal": "reject_less_prominent",
+    "note": "self-made example"
+  }
+]
