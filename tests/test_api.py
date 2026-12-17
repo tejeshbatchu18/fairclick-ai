@@ -173,3 +173,72 @@ def test_sanitizer_removes_active_content():
     for bad in ("onerror", "javascript:", "<iframe", "@import", "https://track", "https://steal", "<base", "refresh"):
         assert bad not in out, bad
     assert 'data-fc="1"' in out
+
+
+def _big_page(extra_bytes=2_200_000):
+    """A real-sized product page (> 1 MB, like live shopping pages with inline scripts)."""
+    filler = "<script>var data='" + "x" * extra_bytes + "';</script>"
+    return ("<html><head>" + filler + "</head><body><h1>Phone X</h1><span class='price'>₹19,999</span>"
+            "<p>Only 2 left in stock</p><div class='countdown'>Deal ends in 00:59:59</div></body></html>")
+
+
+def test_large_real_page_upload_as_file_works(client):
+    html = _big_page()
+    assert len(html.encode()) > 2_000_000
+    r = client.post("/scan", files=[("files", ("1-product.html", html.encode(), "text/html"))],
+                    data={"roles": json.dumps({"1-product.html": "product"})})
+    assert r.status_code == 200, r.text[:200]
+    assert {f["detector"] for f in r.json()["findings"]} >= {"fake_scarcity", "false_urgency"}
+
+
+def test_large_page_as_form_field_is_rejected_so_extension_uses_files(client):
+    r = client.post("/scan", data={"html": _big_page()})
+    assert r.status_code == 400  # Starlette's 1 MB form-field limit; the extension uploads files instead
+
+
+LIVE = ('<html><head><link rel="stylesheet" href="/static/site.css"><script>alert(1)</script></head>'
+        '<body><img src="/img/shirt.jpg" onerror="x()"><p>Only 2 left in stock</p></body></html>')
+
+
+def test_live_page_preview_loads_site_styles_but_no_scripts(client):
+    r = client.post("/scan", files=[("files", ("1-product.html", LIVE.encode(), "text/html"))],
+                    data={"roles": json.dumps({"1-product.html": "product"}),
+                          "sources": json.dumps({"1-product.html": "https://shop.example/p/42"})}).json()
+    assert r["pages"][0]["source"] == "https://shop.example/p/42"
+    safe = client.get(f"/scan/{r['id']}/page/{r['pages'][0]['page_id']}").text
+    live = client.get(f"/scan/{r['id']}/page/{r['pages'][0]['page_id']}?remote=true").text
+    assert "shop.example/static/site.css" not in safe and "default-src 'none'" in safe
+    assert 'href="https://shop.example/static/site.css"' in live
+    assert 'src="https://shop.example/img/shirt.jpg"' in live
+    assert "script-src 'none'" in live
+    for page in (safe, live):
+        assert "<script" not in page.lower() and "onerror" not in page.lower()
+        assert "background:#fff" in page
+
+
+def test_remote_preview_ignored_for_uploaded_files(client):
+    rep = _upload(client).json()
+    html = client.get(f"/scan/{rep['id']}/page/product?remote=true").text
+    assert "default-src 'none'; style-src 'unsafe-inline'; img-src data:" in html
+
+
+def test_web_frontend_served(client):
+    r = client.get("/", follow_redirects=True)
+    assert r.status_code == 200 and "FairClick AI" in r.text and 'src="app.js"' in r.text
+    js = client.get("/web/app.js")
+    assert js.status_code == 200 and "function esc(" in js.text
+
+
+def test_samples_list_and_scan(client):
+    names = [s["name"] for s in client.get("/samples").json()]
+    assert names == ["site_a", "site_b", "site_c", "clean_a", "clean_b"]
+    rep = client.post("/samples/site_a/scan").json()
+    assert len(rep["pages"]) == 3 and rep["findings"]
+    assert client.post("/samples/nope/scan").status_code == 400
+    clean = client.post("/samples/clean_a/scan").json()
+    assert clean["findings"] == [] and clean["score"]["score"] == 0
+
+
+def test_patterns_have_fair_wording(client):
+    p = next(x for x in client.get("/patterns").json() if x["label"] == "confirmshaming")
+    assert p["fair_wording"] == "No thanks" and p["fair_why"]

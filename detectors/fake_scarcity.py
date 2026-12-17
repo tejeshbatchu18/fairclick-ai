@@ -21,6 +21,8 @@ ACTIVITY_RE = re.compile(
     r"|\b\d[\d,]* (?:bought|sold|booked|purchased|ordered)\b[^.]{0,20}?\b(?:in the )?(?:last|past) \d*\s?(?:hour|hours|minutes?|day)",
     re.I,
 )
+STOCK_BADGE_RE = re.compile(r"^\W*(?:only\s+)?\d{1,3}\s+(?:left|remaining)\W*$", re.I)
+"""A bare badge such as "7 left" next to a cart item (seen on a live Indian fashion site)."""
 PURCHASE_LIMIT_RE = re.compile(r"\b(?:per|each) (?:customer|order|person|household|account)\b", re.I)
 
 
@@ -34,7 +36,7 @@ def detect(page: Page):
     for e in els:
         if PURCHASE_LIMIT_RE.search(e.text):
             continue
-        m = LOW_STOCK_RE.search(e.text)
+        m = LOW_STOCK_RE.search(e.text) or STOCK_BADGE_RE.search(e.text)
         if m:
             found[e.element_id] = (e, "low_stock_claim", m.group(0))
             continue

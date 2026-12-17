@@ -13,7 +13,8 @@ AD_HREF_RE = re.compile(
     re.I,
 )
 AD_ATTR_RE = re.compile(r"(?:^|[\s_-])(?:ad|ads|advert|sponsored|promoted)(?:$|[\s_-])|ad-?slot|data-ad", re.I)
-AD_LABEL_RE = re.compile(r"\b(?:ad|ads|advert(?:isement)?|sponsored|promoted|paid (?:partnership|promotion))\b", re.I)
+AD_LABEL_RE = re.compile(
+    r"\b(?:ad|ads|advert(?:isement)?|sponsor(?:s|ed)?|promoted|paid (?:partnership|promotion)|supported by)\b", re.I)
 CONTROL_LOOK_RE = re.compile(r"^\W*(?:download|start|play|continue|next|install|get (?:it|started))\b", re.I)
 
 

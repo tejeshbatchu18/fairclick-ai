@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>FairClick AI – See the trick. Make the choice.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-4.5 12-11 15C9.5 27 5 22 5 15V6z' fill='%23176B5B'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#176B5B;--bg:#F7F8F5;--sf:#fff;--tx:#202B29;--mu:#64748B;--bd:#E4E9E5;--warn:#D97706;--err:#DC2626;--hl:#FDECC8;--onpri:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171F1D;--sf:#222D29;--tx:#EEF2EF;--mu:#9AA9A4;--bd:#34423D;--pri:#4FB89F;--onpri:#10201B;--hl:#4a3a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171F1D;--sf:#222D29;--tx:#EEF2EF;--mu:#9AA9A4;--bd:#34423D;--pri:#4FB89F;--onpri:#10201B;--hl:#4a3a14;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--pri)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+main:focus,main:focus-visible{outline:none}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--bd);background:var(--bg);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--tx);text-decoration:none}
+.links{display:flex;gap:18px;margin-left:auto;align-items:center}
+.links a{color:var(--mu);text-decoration:none;font-size:15px;transition:color .15s}
+.links a:hover,.links a.on{color:var(--tx)}
+.menu{display:none;margin-left:auto}
+button,.btn{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 14px;text-decoration:none;display:inline-block;transition:background .15s}
+.p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h2{font-size:26px;margin:0 0 12px;letter-spacing:-.01em}h3{margin:0 0 6px;font-size:17px}
+.mu{color:var(--mu)}
+section{padding:48px 0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 40px}
+.urlbox{display:flex;gap:8px;margin:24px 0 10px}
+input[type=text],input[type=email],input[type=password],input[type=search],textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:6px;background:var(--sf);color:var(--tx)}
+.alt{font-size:14px;color:var(--mu)}.alt button{border:0;background:none;color:var(--pri);padding:0 8px 0 0;text-decoration:underline}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.demo{border-left:3px solid var(--warn)}
+.tag{font-size:13px;color:var(--warn);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--sf);border:1px solid var(--bd)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--bd);font-size:15px;vertical-align:top}th{color:var(--mu);font-weight:500}
+.sev{font-weight:600}.High{color:var(--err)}.Medium{color:var(--warn)}
+.banner{background:var(--hl);border:1px solid var(--warn);border-radius:6px;padding:10px 14px;font-size:14px;margin-bottom:20px}
+mark{background:var(--hl);color:inherit;padding:1px 3px;border-radius:3px}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+pre{background:var(--bg);border:1px solid var(--bd);padding:10px;border-radius:6px;overflow-x:auto;margin:6px 0}
+dialog{border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);max-width:860px;width:calc(100% - 32px);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.spin{width:18px;height:18px;border:2px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:s .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+label{display:block;font-weight:500;margin:14px 0 4px;font-size:15px}.err{color:var(--err);font-size:14px;min-height:20px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--bd);border-radius:6px;margin-top:10px}
+footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:14px}footer .w{display:flex;gap:20px;flex-wrap:wrap}
+details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;font-weight:500}
+.paper{background:#fff;color:#202B29;border:1px solid var(--bd);padding:32px;max-width:720px;margin:0 auto;border-radius:4px}
+.paper h3,.paper h2{color:#176B5B}
+.gauge{font-size:56px;font-weight:700;line-height:1}.Low{color:#2b8a3e}.Moderate{color:var(--warn)}.High,.Very-high{color:var(--err)}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--bd);border-radius:20px;padding:1px 9px;color:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.hero,.grid3,.grid2{grid-template-columns:1fr}.links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:16px 20px;flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu{display:block}.urlbox{flex-direction:column}th:nth-child(3),td:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><nav>
+<a class="logo" href="#home" aria-label="FairClick AI home"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l11 4v9c0 7-4.5 12-11 15C9.500 27 5 22 5 15V6z" fill="var(--pri)"/><path d="M11 12l1 10 3-3 2.500 5 2-1-2.500-5 4-.5z" fill="var(--sf)"/></svg>FairClick AI</a>
+<button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">Menu</button>
+<div class="links" id="links">
+<a href="#home" data-r="home">Home</a><a href="#library" data-r="library">Dark patterns</a><a href="#compare" data-r="compare">Compare</a><a href="#report" data-r="report">Report</a>
+<button id="theme" aria-label="Change theme"></button></div>
+</nav></div></header>
+<main id="app" class="w" tabindex="-1"></main>
+<footer><div class="w"><span>© FairClick AI</span><a href="#privacy">Privacy</a><a href="/docs">API</a><strong>Not legal advice</strong></div></footer>
+<dialog id="dlg"></dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -53,6 +53,13 @@ class TestDisguisedAd:
         p = page_of("<div><span>Sponsored</span> <a href='https://adclick.g.doubleclick.net/aclk'>Laptop deals</a></div>")
         assert hits(self.D, p) == []
 
+    def test_hard_negative_sponsor_label_found_on_real_page(self):
+        # Found while scanning a live page: sponsor links shown under a visible "Sponsor" label.
+        p = page_of("<section><h2>Supported by</h2><div><a class='sponsors__sponsor' "
+                    "href='https://x.example/?utm_medium=paid-community'>Error logging</a> Visionary sponsor</div></section>"
+                    "<a href='https://y.example/?utm_medium=cpc'>Deals</a>")
+        assert [c.text for c in hits(self.D, p)] == ["Deals"]
+
     def test_hard_negative_words_containing_ad(self):
         p = page_of("<a class='address-link header' href='/address'>Add address</a>")
         assert hits(self.D, p) == []

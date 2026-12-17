@@ -3,3 +3,12 @@ gatherUsageStats = false
 
 [server]
 maxUploadSize = 20
+
+# Same look as the web frontend (web/index.html)
+[theme]
+base = "light"
+primaryColor = "#176B5B"
+backgroundColor = "#F7F8F5"
+secondaryBackgroundColor = "#EEF2EF"
+textColor = "#202B29"
+font = "sans serif"

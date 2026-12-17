@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from detectors import register_detector
-from detectors._common import FEE_RE, cand, earlier_pages, innermost, page_total
+from detectors._common import FEE_RE, cand, earlier_pages, innermost, label_text, page_total
 from scanner.models import Journey, Page
 
 
@@ -20,12 +20,15 @@ def _fee_key(text: str) -> str | None:
 
 
 def _disclosed_before(key: str, page: Page, journey: Journey) -> bool:
-    rx = re.compile(rf"\b{re.escape(key)}\w*\s*(?:fee|fees|charges?|cost)\b|\b{re.escape(key)}\w*\b", re.I)
+    """Was this fee named on an earlier page? The word must be followed by fee/charge/cost
+    (the word 'platform' alone in a footer is not a disclosure)."""
+    rx = re.compile(rf"\b{re.escape(key)}\w*\s*(?:fee|fees|charges?|cost)\b", re.I)
     return any(rx.search(p.visible_text) for p in earlier_pages(page, journey))
 
 
 def _fee_lines(page: Page) -> list:
-    lines = [e for e in page.by_category("price") if e.amounts and _fee_key(e.text) and len(e.text) <= 120]
+    lines = [e for e in page.by_category("price")
+             if e.amounts and len(e.text) <= 120 and _fee_key(label_text(e))]
     return innermost(lines)
 
 
@@ -38,7 +41,7 @@ def detect(journey: Journey):
         if i == 0:
             continue
         for e in _fee_lines(page):
-            key = _fee_key(e.text) or ""
+            key = _fee_key(label_text(e)) or ""
             if max(e.amounts) <= 0 or _disclosed_before(key, page, journey):
                 continue
             late_fees.setdefault(page.page_id, []).append((e, max(e.amounts)))

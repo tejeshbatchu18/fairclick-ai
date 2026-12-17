@@ -10,3 +10,4 @@ venv/
 cache/
 *.log
 .venv-1/
+.venv*/

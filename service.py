@@ -90,9 +90,28 @@ class ScanService:
 
     def patterns(self) -> list[dict]:
         cfg = load_config()
+        from report.drafts import FAIR_WORDING
         return [{"label": k, "title": v["title"], "official_name": self.kb.status.mapping.get(k),
                  "display_name": self.kb.display_name(k), "priority": v["priority"], "what": v["what"],
-                 "weight": cfg.weights.get(k)} for k, v in WORKING_LABELS.items()]
+                 "weight": cfg.weights.get(k), "fair_wording": FAIR_WORDING.get(k, ("", ""))[0],
+                 "fair_why": FAIR_WORDING.get(k, ("", ""))[1]} for k, v in WORKING_LABELS.items()]
+
+    SAMPLES = {"site_a": ("site_a/*.html", "Mock shop A: electronics"),
+               "site_b": ("site_b/*.html", "Mock shop B: travel"),
+               "site_c": ("site_c/*.html", "Mock shop C: subscription"),
+               "clean_a": ("clean/a_*.html", "Clean shop: electronics"),
+               "clean_b": ("clean/b_*.html", "Clean shop: subscription")}
+
+    def samples(self) -> list[dict]:
+        root = Path(__file__).resolve().parent / "mockshop"
+        return [{"name": k, "label": label} for k, (pat, label) in self.SAMPLES.items() if list(root.glob(pat))]
+
+    def scan_sample(self, name: str, language: str = "en") -> dict:
+        if name not in self.SAMPLES:
+            raise ScanError("unknown sample")
+        root = Path(__file__).resolve().parent / "mockshop"
+        files = sorted(root.glob(self.SAMPLES[name][0]))
+        return self.scan(files=[(f.name, f.read_bytes()) for f in files], language=language)
 
     # ------------------------------------------------------------ scanning
     def _journey(self, url: Optional[str], html: Optional[str], files: Optional[list[tuple[str, bytes]]],
@@ -114,7 +133,7 @@ class ScanService:
     def scan(self, url: Optional[str] = None, html: Optional[str] = None,
              files: Optional[list[tuple[str, bytes]]] = None, roles: Optional[dict[str, str]] = None,
              jurisdiction: str = "IN", language: str = "en", name: str = "pasted.html",
-             rescan_seconds: float = 0, dynamic: bool = False) -> dict:
+             rescan_seconds: float = 0, dynamic: bool = False, sources: Optional[dict[str, str]] = None) -> dict:
         """Run a scan and return the stored report dict."""
         if language not in LANGUAGES:
             raise ScanError(f"Language must be one of {sorted(LANGUAGES)}.")
@@ -122,6 +141,10 @@ class ScanService:
             journey = self._journey(url, html, files, roles, name, rescan_seconds, dynamic)
         except IngestError as exc:
             raise ScanError(str(exc)) from exc
+        for p in journey.pages:  # live pages captured by the extension: remember the real URL
+            url = (sources or {}).get(p.name, "")
+            if url.startswith(("https://", "http://")):
+                p.source = url
         t0 = time.perf_counter()
         with self._lock:
             result = analyze(journey, self.retriever, self.llm, rejected_log=cache_root() / "rejected_findings.jsonl",
@@ -217,13 +240,18 @@ class ScanService:
     def get(self, scan_id: str) -> Optional[dict]:
         return self._load(scan_id)
 
-    def annotated_page(self, scan_id: str, page_id: str) -> Optional[str]:
+    def page_url(self, scan_id: str, page_id: str) -> str:
+        report = self._load(scan_id) or {}
+        return next((p.get("source", "") for p in report.get("pages", []) if p["page_id"] == page_id), "")
+
+    def annotated_page(self, scan_id: str, page_id: str, remote: bool = False) -> Optional[str]:
         report = self._load(scan_id)
         if report is None or page_id not in self._html.get(scan_id, {}):
             return None
         items = [f for f in report["findings"] + report["low_confidence"] + report["unexplained"]
                  if f["page_id"] == page_id]
-        return annotate(self._html[scan_id][page_id], items)
+        return annotate(self._html[scan_id][page_id], items, remote=remote,
+                        base_url=self.page_url(scan_id, page_id))
 
     def pdf(self, scan_id: str) -> Optional[bytes]:
         report = self._load(scan_id)

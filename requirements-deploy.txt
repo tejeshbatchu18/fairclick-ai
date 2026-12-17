@@ -1,0 +1,16 @@
+# Server-only install for hosting (API + web frontend). No Streamlit, Playwright or test tools.
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+tinycss2>=1.2
+soupsieve>=2.5
+numpy>=1.26
+rank_bm25>=0.2.2
+faiss-cpu>=1.8
+google-genai>=1.0
+pypdf>=4.0
+python-dotenv>=1.0
+reportlab>=4.0
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9

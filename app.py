@@ -17,7 +17,7 @@ from service import TAGLINE, ScanError, get_service
 
 ROOT = Path(__file__).resolve().parent
 ROLES = ["product", "cart", "checkout", "page"]
-BAND_COLORS = {"Low": "#2b8a3e", "Moderate": "#e67700", "High": "#d9480f", "Very high": "#c92a2a"}
+BAND_COLORS = {"Low": "#2b8a3e", "Moderate": "#D97706", "High": "#DC2626", "Very high": "#DC2626"}  # same as web/index.html
 LANG_NAMES = {"en": "English", "hi": "हिन्दी (Hindi)", "te": "తెలుగు (Telugu)"}
 
 
@@ -50,10 +50,10 @@ def gauge(score: int, band: str) -> str:
     x, y = 100 + 80 * math.cos(angle), 100 - 80 * math.sin(angle)
     color = BAND_COLORS.get(band, "#495057")
     return (f'<svg viewBox="0 0 200 120" width="260" role="img" aria-label="Risk score {score} of 100, {band}">'
-            f'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e9ecef" stroke-width="16"/>'
+            f'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#E4E9E5" stroke-width="16"/>'
             f'<path d="M20 100 A80 80 0 0 1 {x:.1f} {y:.1f}" fill="none" stroke="{color}" stroke-width="16"/>'
             f'<text x="100" y="92" text-anchor="middle" font-size="30" font-weight="bold" fill="{color}">{score}</text>'
-            f'<text x="100" y="114" text-anchor="middle" font-size="13" fill="#495057">{html_lib.escape(band)} risk</text>'
+            f'<text x="100" y="114" text-anchor="middle" font-size="13" fill="#64748B">{html_lib.escape(band)} risk</text>'
             f'</svg>')
 
 
@@ -85,14 +85,14 @@ def scan_screen(svc, language: str, jurisdiction: str) -> None:
             url = st.text_input("Public page URL", placeholder="https://shop.example/cart")
             rescan = st.number_input("Re-scan after seconds (0 = off; checks if a countdown resets)", 0, 120, 0)
             dynamic = st.checkbox("Render JavaScript (Playwright)", value=False)
-            if st.button("Scan URL", disabled=not url):
+            if st.button("Scan URL", type="primary", disabled=not url):
                 with st.spinner("Fetching and scanning..."):
                     report = svc.scan(url=url, jurisdiction=jurisdiction, language=language, rescan_seconds=rescan,
                                       dynamic=dynamic)
         with tab_paste:
             pasted = st.text_area("Page source (HTML)", height=200)
             role = st.selectbox("This page is a", ROLES, index=3, key="paste_role")
-            if st.button("Scan pasted HTML", disabled=not pasted.strip()):
+            if st.button("Scan pasted HTML", type="primary", disabled=not pasted.strip()):
                 with st.spinner("Scanning..."):
                     report = svc.scan(html=pasted, roles={"pasted.html": role}, name="pasted.html",
                                       jurisdiction=jurisdiction, language=language)
@@ -105,14 +105,14 @@ def scan_screen(svc, language: str, jurisdiction: str) -> None:
                     guess = next((r for r in ROLES[:3] if r in u.name.lower()), "page")
                     roles[u.name] = st.selectbox(f"Role of {u.name}", ROLES, index=ROLES.index(guess),
                                                  key=f"role_{u.name}")
-            if st.button("Scan uploaded files", disabled=not ups):
+            if st.button("Scan uploaded files", type="primary", disabled=not ups):
                 with st.spinner("Scanning..."):
                     report = svc.scan(files=[(u.name, u.getvalue()) for u in ups], roles=roles,
                                       jurisdiction=jurisdiction, language=language)
         with tab_sample:
             options = samples()
             choice = st.selectbox("Sample journey", list(options) or ["(none found)"])
-            if st.button("Scan sample", disabled=not options):
+            if st.button("Scan sample", type="primary", disabled=not options):
                 with st.spinner("Scanning sample..."):
                     report = svc.scan(files=[(p.name, p.read_bytes()) for p in options[choice]],
                                       jurisdiction=jurisdiction, language=language)
@@ -164,6 +164,13 @@ def finding_card(svc, report: dict, f: dict, n: int) -> None:
 
 def result_screen(svc, report: dict) -> None:
     st.divider()
+    roles = " → ".join(p["role"] for p in report["pages"] if not p.get("snapshot_of"))
+    st.subheader(f"Report: {len(report['pages'])} page(s) ({roles})")
+    st.caption(f"Source: {report.get('source', '')}")
+    if len([p for p in report["pages"] if not p.get("snapshot_of")]) == 1:
+        st.info("Only one page was scanned. Fees and cart items are compared across pages, so drip pricing and "
+                "basket sneaking need a journey: use the extension's 'Add page to journey' on the product, cart "
+                "and checkout pages, then 'Scan journey' (or upload all three pages together).")
     if report["kb_status"].get("pending"):
         st.warning("Official guideline text is not loaded (kb/guidelines/ is empty). Guideline citations are "
                    "placeholders marked 'PENDING - load official text'.")
@@ -193,7 +200,8 @@ def result_screen(svc, report: dict) -> None:
     if counts:
         df = pd.DataFrame(counts).T.fillna(0).astype(int)
         st.subheader("Findings by pattern")
-        st.bar_chart(df)
+        palette = {"verified": "#176B5B", "low_confidence": "#D97706", "unexplained": "#94A3B8"}
+        st.bar_chart(df, color=[palette.get(c, "#64748B") for c in df.columns])
     if len(report.get("price_journey", [])) >= 2:
         st.subheader("Price across the journey")
         pj = pd.DataFrame(report["price_journey"])
@@ -217,9 +225,12 @@ def result_screen(svc, report: dict) -> None:
     st.subheader("Annotated page preview")
     page_ids = [p["page_id"] for p in report["pages"]]
     pid = st.selectbox("Page", page_ids)
-    html = svc.annotated_page(report["id"], pid)
+    live = svc.page_url(report["id"], pid).startswith("https://")
+    remote = st.checkbox("Load the site's own styles and images (contacts that site; scripts stay blocked)",
+                         value=live, disabled=not live, key=f"remote_{report['id']}")
+    html = svc.annotated_page(report["id"], pid, remote=remote)
     if html:
-        st.iframe(html, height=520)  # sanitized + CSP meta (no scripts, no external loads)
+        st.iframe(html, height=620)  # sanitized + CSP meta (scripts never run)
 
     st.subheader("Export")
     e1, e2 = st.columns(2)
@@ -236,23 +247,51 @@ def result_screen(svc, report: dict) -> None:
         st.dataframe(pd.DataFrame(sorted(sc["weights"].items()), columns=["pattern", "weight"]), hide_index=True)
 
 
+SHIELD = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">'
+          '<path d="M16 2l11 4v9c0 7-4.5 12-11 15C9.5 27 5 22 5 15V6z" fill="#176B5B"/>'
+          '<path d="M11 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+# Matches the web frontend: Inter font, light borders, rounded cards, green primary.
+CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, p, li, label, h1, h2, h3, h4, input, textarea, select, .stMarkdown {font-family: Inter, system-ui, sans-serif;}
+h1, h2, h3 {letter-spacing: -.01em; color: #202B29;}
+[data-testid="stSidebar"] {background: #fff; border-right: 1px solid #E4E9E5;}
+[data-testid="stExpander"] details {border: 1px solid #E4E9E5; border-radius: 8px; background: #fff;}
+[data-testid="stMetric"], [data-testid="stDataFrame"] {background: #fff; border: 1px solid #E4E9E5; border-radius: 8px; padding: 10px;}
+.stButton button, .stDownloadButton button {border-radius: 6px; border: 1px solid #E4E9E5;}
+.stButton button[kind="primary"] {background: #176B5B; border-color: #176B5B; font-weight: 600;}
+.fc-head {display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; border-bottom: 1px solid #E4E9E5; margin-bottom: 14px;}
+.fc-head b {font-size: 22px; color: #202B29;} .fc-head span {color: #64748B; font-size: 15px;}
+.fc-foot {color: #64748B; font-size: 13px; border-top: 1px solid #E4E9E5; padding-top: 14px; margin-top: 30px;}
+mark {background: #FDECC8; padding: 1px 3px; border-radius: 3px;}
+</style>"""
+
+
 def main() -> None:
-    st.set_page_config(page_title="FairClick AI", page_icon="🔎", layout="wide")
-    st.title("FairClick AI")
-    st.markdown(f"**{TAGLINE}** Scan a page or checkout flow for possible dark patterns. "
-                "Every finding is *possible* and *needs review*. **Not legal advice.**")
+    st.set_page_config(page_title="FairClick AI", page_icon="🛡️", layout="wide")
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(f'<div class="fc-head">{SHIELD}<b>FairClick AI</b><span>{html_lib.escape(TAGLINE)}</span></div>',
+                unsafe_allow_html=True)
+    st.markdown("Scan a page or checkout flow for **possible** dark patterns. "
+                "Every finding cites the official CCPA guidelines and *needs review* by a person. **Not legal advice.**")
     svc = service()
     language, jurisdiction = sidebar(svc)
     if svc.kb.status.pending:
         st.warning("Official guideline text is not loaded yet. Add it to kb/guidelines/ (see the README there).")
-    scan_screen(svc, language, jurisdiction)
+    scan_id = st.session_state.get("scan_id") or st.query_params.get("scan_id")
+    with st.expander("New scan", expanded=not scan_id):
+        scan_screen(svc, language, jurisdiction)
     scan_id = st.session_state.get("scan_id") or st.query_params.get("scan_id")
     if scan_id:
         report = svc.get(scan_id)
         if report:
             result_screen(svc, report)
         else:
-            st.error("That scan id was not found.")
+            st.error("That scan id was not found. Start the web app and the API from the same folder, "
+                     "so they share the .cache/scans folder.")
+    st.markdown('<div class="fc-foot">© FairClick AI · Not legal advice · Also available as a web frontend at '
+                'http://localhost:8000 when the API is running.</div>', unsafe_allow_html=True)
 
 
 main()

@@ -143,3 +143,16 @@ def test_no_candidates_no_calls(journey):
     calls = emb.calls
     assert r.retrieve([], journey) == []
     assert emb.calls == calls + 1  # page index only; no query embedding call
+
+
+def test_large_real_page_skips_page_embeddings(scan, monkeypatch):
+    journey, cands = scan
+    import rag.retriever as R
+    monkeypatch.setattr(R, "MAX_PAGE_EMBED", 5)  # fixture pages have more chunks than this
+    emb = FakeEmbedder()
+    r = Retriever(build_kb(), emb)
+    before = emb.texts_embedded
+    bundles = r.retrieve(cands, journey)
+    page_texts = sum(len(b.page) for b in bundles)
+    assert page_texts and emb.texts_embedded - before == len(cands)  # only the queries, no page chunks
+    assert all(len(b.page) >= 1 for b in bundles)

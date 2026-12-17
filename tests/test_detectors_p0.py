@@ -116,6 +116,18 @@ class TestDripPricing:
             ("checkout.html", "<p>Items ₹50,000</p><p>Platform fee ₹99</p><p>Total: ₹50,099</p>"))
         assert hits(self.D, j) == []
 
+    def test_real_site_markup_label_and_amount_in_separate_spans(self):
+        # Shape seen on a live Indian fashion site: label, "Know More" link and amount are separate elements.
+        product = "<h1>Blue Cotton Tee</h1><span class='pdp-price'>₹1,299</span><footer>India's fashion platform</footer>"
+        cart = ("<div class='priceDetail-base-row'><span>Total MRP</span><span>₹1,299</span></div>"
+                "<div class='priceDetail-base-row'><span>Platform Fee</span><a href='#'>Know More</a>"
+                "<span class='priceDetail-base-value'>₹23</span></div>"
+                "<div class='priceDetail-base-total'><span>Total Amount</span><span>₹1,322</span></div>")
+        j = journey_of(("product.html", product), ("cart.html", cart))
+        c = hits(self.D, j)
+        assert [x.signal for x in c] == ["fee_first_shown_late"]
+        assert c[0].text == "₹23" and c[0].evidence["amount"] == 23.0
+
     def test_hard_negative_single_page_scan(self):
         j = journey_of(("checkout.html", "<p>Convenience fee ₹49</p><p>Total: ₹549</p>"))
         assert hits(self.D, j) == []

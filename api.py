@@ -2,6 +2,7 @@
 
     uvicorn api:app --reload --port 8000
 
+GET  /                 web frontend (web/index.html + web/app.js)
 POST /scan            url | html | files (+ roles, jurisdiction, language, rescan_seconds, dynamic)
 GET  /scan/{id}       stored report
 GET  /patterns        pattern labels, official names (when loaded) and weights
@@ -18,10 +19,15 @@ from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from pathlib import Path
+
 from service import ScanError, ScanService, get_service
+
+WEB_DIR = Path(__file__).resolve().parent / "web"
 
 MAX_UPLOAD_FILES = 11
 
@@ -55,7 +61,8 @@ def create_app(service: Optional[ScanService] = None) -> FastAPI:
     async def scan(url: Optional[str] = Form(None), html: Optional[str] = Form(None),
                    files: Optional[list[UploadFile]] = File(None), roles: Optional[str] = Form(None),
                    jurisdiction: str = Form("IN"), language: str = Form("en"), name: str = Form("pasted.html"),
-                   rescan_seconds: float = Form(0), dynamic: bool = Form(False)) -> dict:
+                   rescan_seconds: float = Form(0), dynamic: bool = Form(False),
+                   sources: Optional[str] = Form(None)) -> dict:
         uploads = None
         if files:
             if len(files) > MAX_UPLOAD_FILES:
@@ -63,16 +70,17 @@ def create_app(service: Optional[ScanService] = None) -> FastAPI:
             uploads = [(f.filename or "page.html", await f.read()) for f in files]
         try:
             role_map = json.loads(roles) if roles else None
-            if role_map is not None and not isinstance(role_map, dict):
+            source_map = json.loads(sources) if sources else None
+            if any(m is not None and not isinstance(m, dict) for m in (role_map, source_map)):
                 raise ValueError
         except ValueError:
-            raise HTTPException(400, "roles must be a JSON object like {\"cart.html\": \"cart\"}") from None
+            raise HTTPException(400, "roles and sources must be JSON objects like {\"cart.html\": \"cart\"}") from None
         if not 0 <= rescan_seconds <= 300:
             raise HTTPException(400, "rescan_seconds must be between 0 and 300")
         try:
             return svc().scan(url=url or None, html=html or None, files=uploads, roles=role_map,
                               jurisdiction=jurisdiction, language=language, name=name,
-                              rescan_seconds=rescan_seconds, dynamic=dynamic)
+                              rescan_seconds=rescan_seconds, dynamic=dynamic, sources=source_map)
         except ScanError as exc:
             raise HTTPException(400, str(exc)) from None
 
@@ -84,8 +92,8 @@ def create_app(service: Optional[ScanService] = None) -> FastAPI:
         return report
 
     @app.get("/scan/{scan_id}/page/{page_id}", response_class=HTMLResponse)
-    def page_preview(scan_id: str, page_id: str) -> HTMLResponse:
-        html = svc().annotated_page(scan_id, page_id)
+    def page_preview(scan_id: str, page_id: str, remote: bool = False) -> HTMLResponse:
+        html = svc().annotated_page(scan_id, page_id, remote=remote)
         if html is None:
             raise HTTPException(404, "page not found")
         return HTMLResponse(html, headers={"Content-Security-Policy": "script-src 'none'; frame-ancestors 'self'"})
@@ -104,6 +112,17 @@ def create_app(service: Optional[ScanService] = None) -> FastAPI:
         except ScanError as exc:
             raise HTTPException(400, str(exc)) from None
 
+    @app.get("/samples")
+    def samples() -> list[dict]:
+        return svc().samples()
+
+    @app.post("/samples/{name}/scan")
+    def scan_sample(name: str, language: str = "en") -> dict:
+        try:
+            return svc().scan_sample(name, language=language)
+        except ScanError as exc:
+            raise HTTPException(400, str(exc)) from None
+
     @app.get("/report/{scan_id}.pdf")
     def report_pdf(scan_id: str) -> Response:
         pdf = svc().pdf(scan_id)
@@ -111,6 +130,13 @@ def create_app(service: Optional[ScanService] = None) -> FastAPI:
             raise HTTPException(404, "scan not found")
         return Response(pdf, media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="fairclick-{scan_id}.pdf"'})
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        return RedirectResponse("/web/")
+
+    if WEB_DIR.is_dir():
+        app.mount("/web", StaticFiles(directory=WEB_DIR, html=True), name="web")
 
     return app
 

@@ -14,6 +14,16 @@ class TestFakeScarcity:
         p = page_of("<p>27 people are viewing this right now</p><p>1,204 bought in the last 24 hours</p>")
         assert signals(self.D, p) == ["activity_claim", "activity_claim"]
 
+    def test_bare_stock_badge_from_real_cart(self):
+        # Shape seen on a live fashion site's bag page: a red "7 left" badge beside the item.
+        p = page_of("<div class='item'><span>Size: 36</span> <span>Qty: 1</span> <span class='badge'>7 left</span></div>")
+        c = hits(self.D, p)
+        assert [x.signal for x in c] == ["low_stock_claim"] and c[0].text == "7 left"
+
+    def test_hard_negative_days_left_and_long_text(self):
+        p = page_of("<p>7 days return available</p><p>2 days left to claim your refund under our policy</p>")
+        assert hits(self.D, p) == []
+
     def test_negative(self):
         assert hits(self.D, page_of("<p>In stock. Ships in 2 days.</p><p>4.3 stars from 1,204 ratings</p>")) == []
 

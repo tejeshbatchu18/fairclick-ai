@@ -1,0 +1,18 @@
+[
+  {
+    "id": "user-f42785483f5c-63aed4ea",
+    "pattern": "fake_scarcity",
+    "text": "8 left",
+    "context": "confirmed by a reviewer (signal: low_stock_claim)",
+    "signal": "low_stock_claim",
+    "note": "reviewer-confirmed example"
+  },
+  {
+    "id": "user-42d53c026563-503c3b6f",
+    "pattern": "fake_scarcity",
+    "text": "Only 2 left",
+    "context": "confirmed by a reviewer (signal: low_stock_claim)",
+    "signal": "low_stock_claim",
+    "note": "reviewer-confirmed example"
+  }
+]

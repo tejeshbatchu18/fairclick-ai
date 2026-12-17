@@ -1,22 +1,51 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>FairClick AI</title>
+<html lang="en-IN"><head><meta charset="utf-8"><title>FairClick AI</title>
 <style>
- body{font:13px system-ui,sans-serif;width:300px;margin:12px;color:#212529}
- h1{font-size:16px;margin:0} .tag{color:#495057;margin:2px 0 8px}
- button{width:100%;padding:8px;font-size:14px;cursor:pointer}
- .score{font-size:28px;font-weight:bold} .note{font-size:11px;color:#495057}
- .warn{background:#fff3bf;padding:6px;font-size:11px;margin:8px 0} input{width:100%}
+ :root{--pri:#176B5B;--bg:#F7F8F5;--sf:#fff;--tx:#202B29;--mu:#64748B;--bd:#E4E9E5;--warn:#D97706;--err:#DC2626;--ok:#2b8a3e;--hl:#FDECC8;--onpri:#fff;color-scheme:light}
+ @media (prefers-color-scheme:dark){:root{--bg:#171F1D;--sf:#222D29;--tx:#EEF2EF;--mu:#9AA9A4;--bd:#34423D;--pri:#4FB89F;--onpri:#10201B;--hl:#4a3a14;--ok:#51cf66;color-scheme:dark}}
+ *{box-sizing:border-box}
+ body{margin:0;width:340px;background:var(--bg);color:var(--tx);font:13px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+ header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+ header b{font-size:15px} header .tag{margin-left:auto;font-size:11px;color:var(--mu)}
+ main{padding:12px 14px}
+ button{font:inherit;width:100%;cursor:pointer;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 10px;margin:4px 0;transition:background .15s}
+ button:hover{border-color:var(--pri)}
+ .p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+ .row{display:flex;gap:6px}.row button{flex:1}
+ .card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px;margin:10px 0}
+ .banner{background:var(--hl);border:1px solid var(--warn);border-radius:6px;padding:7px 9px;font-size:11px;margin-bottom:8px}
+ .mu,.note{color:var(--mu);font-size:11px}
+ .gauge{font-size:36px;font-weight:700;line-height:1}
+ .Low{color:var(--ok)}.Moderate{color:var(--warn)}.High,.Very-high{color:var(--err)}
+ .links{display:flex;gap:6px;margin-top:8px}
+ .btn{flex:1;text-align:center;text-decoration:none;border:1px solid var(--bd);border-radius:6px;padding:7px;color:var(--tx);background:var(--sf)}
+ .btn.p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+ ol{padding-left:18px;margin:4px 0} li{font-size:11px}
+ .spin{width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:s .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+ @keyframes s{to{transform:rotate(360deg)}}
+ details{border-top:1px solid var(--bd);margin-top:10px;padding-top:6px} summary{cursor:pointer;color:var(--mu);font-size:11px}
+ label{display:block;font-size:11px;color:var(--mu);margin-top:6px}
+ input{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--sf);color:var(--tx)}
+ :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 </style></head>
 <body>
- <h1>FairClick AI</h1>
- <div class="tag">See the trick. Make the choice.</div>
- <div class="warn">Sends this page's HTML to your FairClick server. Don't scan pages showing personal or payment details.</div>
- <button id="scan">Scan this page</button>
- <div id="out"></div>
- <details><summary class="note">Settings</summary>
-  <label class="note">API address <input id="api" placeholder="http://localhost:8000"></label>
-  <label class="note">Web app address <input id="ui" placeholder="http://localhost:8501"></label>
- </details>
- <p class="note">Findings are possible dark patterns that need review. Not legal advice.</p>
+ <header>
+  <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l11 4v9c0 7-4.5 12-11 15C9.5 27 5 22 5 15V6z" fill="#176B5B"/><path d="M11 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <b>FairClick AI</b><span class="tag">See the trick. Make the choice.</span>
+ </header>
+ <main>
+  <div class="banner">Sends this page's HTML to your FairClick server (and its text to Gemini if a key is set). Avoid pages showing card numbers or other payment details.</div>
+  <button id="scan" class="p">Scan this page</button>
+  <div class="row"><button id="add">Add page to journey</button><button id="clear">Clear</button></div>
+  <button id="scanJourney">Scan journey (product → cart → checkout)</button>
+  <div id="journey" class="note"></div>
+  <div id="out"></div>
+  <details><summary>Settings</summary>
+   <label>API address <input id="api" placeholder="http://localhost:8000"></label>
+   <label>Report page address <input id="ui" placeholder="http://localhost:8000/web (default)"></label>
+   <div class="note">Leave empty to open reports in the new web frontend. Use http://localhost:8501 for Streamlit.</div>
+  </details>
+  <p class="note">Findings are possible dark patterns that need review. Not legal advice.</p>
+ </main>
  <script src="popup.js"></script>
 </body></html>

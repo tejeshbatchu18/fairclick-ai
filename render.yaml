@@ -1,0 +1,17 @@
+# Render Blueprint: API + web frontend as one free web service.
+# Render dashboard -> New -> Blueprint -> pick this repo. Then set GEMINI_API_KEY in the service's Environment tab.
+services:
+  - type: web
+    name: fairclick-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_API_KEY
+        sync: false          # you type it in the Render dashboard; never commit it
+      - key: FAIRCLICK_CACHE_DIR
+        value: /tmp/fairclick-cache   # free plan disk is temporary; scans are lost on restart

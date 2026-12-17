@@ -1,10 +1,23 @@
 {
   "manifest_version": 3,
   "name": "FairClick AI",
-  "version": "1.0.0",
-  "description": "See the trick. Make the choice. Scan the current page for possible dark patterns (needs review, not legal advice).",
-  "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
-  "action": {"default_title": "Scan this page with FairClick", "default_popup": "popup.html"},
-  "background": {"service_worker": "background.js"}
+  "version": "1.2.0",
+  "description": "See the trick. Make the choice. Scan real pages, or a product \u2192 cart \u2192 checkout journey, for possible dark patterns (needs review, not legal advice).",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*",
+    "https://*.onrender.com/*"
+  ],
+  "action": {
+    "default_title": "Scan this page with FairClick",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
 }

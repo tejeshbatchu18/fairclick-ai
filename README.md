@@ -74,6 +74,20 @@ python evaluation/run_eval.py
 python check_gemini.py                   # test your Gemini key and list the models it can use
 ```
 
+### Deploy (Render, free)
+
+The API and web frontend deploy as one service. `render.yaml` is included.
+1. Push the repo to GitHub (never commit `.env`).
+2. On render.com: **New → Blueprint**, pick the repo, **Apply**.
+3. In the service's **Environment** tab, set `GEMINI_API_KEY` (optional; without it scans are rule-only and marked provisional).
+4. Open `https://<your-service>.onrender.com`. In the Chrome extension's Settings, set the API address to that URL.
+
+Limits: the free plan sleeps after idle time (first request takes about a minute), and saved scans are lost on restart. Many big shops block fetching from cloud servers, so for live shop pages use the Chrome extension, which sends the page from your own browser. Anyone with the URL can run scans that use your Gemini quota.
+
+### Web frontend (served by the API)
+
+`uvicorn api:app --port 8000`, then open **http://localhost:8000**. Pages: **Home** (scan a URL, paste HTML, upload saved pages, or try a sample journey), **Report** (score, findings table, evidence dialog with the official CCPA text beside the page element, fairer wording, complaint draft, PDF, page previews), **Dark patterns** (the 15 detectors and their CCPA names and weights), **Compare** (unfair versus fairer designs) and **Privacy**. Light and dark themes. Files: `web/index.html`, `web/app.js`. The Chrome extension's "Open full report" can point here: set its web app address to `http://localhost:8000/web/` and the report opens at `#report/<id>`.
+
 ### Web app (Streamlit)
 - **Scan screen:**
   - tabs for a URL, pasted HTML, multi-file upload (you set product/cart/checkout for each file) and sample pages;
@@ -94,6 +108,18 @@ python check_gemini.py                   # test your Gemini key and list the mod
 
 ### API (FastAPI)
 `POST /scan` (url | html | files, roles, jurisdiction, language, rescan_seconds, dynamic) · `GET /scan/{id}` · `GET /patterns` · `POST /feedback` · `GET /report/{id}.pdf` · `GET /scan/{id}/page/{page_id}` (annotated preview) · `GET /scan/{id}/complaint` · `GET /health`.
+
+### Scanning real, live websites
+
+The **Chrome extension** is the recommended way. It reads the page from *your own* browser after JavaScript has run (including pages you are signed in to), so sites that block bots still work.
+
+1. Run the API: `uvicorn api:app --port 8000`. Optionally run the web app too (`streamlit run app.py`) for the full report.
+2. Load the extension (below), then browse a real shop.
+3. **Single page:** click the FairClick icon, then **Scan this page**.
+4. **Whole journey (finds drip pricing and basket sneaking):** on the product page click **Add page to journey**; add the cart page; add the checkout page (stop before entering card details); then click **Scan journey**. Pages are kept per site, and adding a page again replaces it.
+5. The score appears on the icon badge; **Open full report** opens the web app.
+
+Pages are uploaded as files, so large real pages (over 1 MB) are fine. Each page needs one Gemini call (about 30 s on the free tier); without a key you get instant rule findings and a provisional score. Real-world results have no ground truth: treat every finding as *possible, needs review*.
 
 ### Browser extension (Manifest V3)
 1. Start the API.

@@ -33,6 +33,9 @@ RRF_K = 60
 TOP_GUIDELINES = 3
 TOP_EXAMPLES = 2
 TOP_PAGE = 3
+MAX_PAGE_EMBED = int(__import__("os").environ.get("FAIRCLICK_MAX_PAGE_EMBED", "120"))
+"""Real pages can have thousands of chunks; embedding them all on the free tier means many rate-limited calls.
+Above this many page chunks, the per-scan page index uses keyword search only (KB1 stays hybrid)."""
 _POOL = 20
 """How deep each ranked list goes before fusion."""
 
@@ -227,13 +230,14 @@ class Retriever:
                  page_chunks: Optional[list[Chunk]] = None) -> list[RetrievalBundle]:
         """One bundle per candidate, in candidate order. Deterministic for the same inputs."""
         chunks = page_chunks if page_chunks is not None else build_journey_chunks(journey)
-        page_index = HybridIndex(chunks, self.embedder, "page")
+        page_embedder = self.embedder if len(chunks) <= MAX_PAGE_EMBED else None
+        page_index = HybridIndex(chunks, page_embedder, "page")
         if page_index.warnings:
             self.warnings.extend(page_index.warnings)
             self.embedder = None
         queries = [build_query(c) for c in candidates]
         qvecs = self._embed_queries(queries)
-        mode = self.mode if page_index.vectors is not None or not chunks else "bm25"
+        mode = self.mode if page_index.vectors is not None or not chunks or page_embedder is None else "bm25"
 
         bundles = []
         for c, q, qv in zip(candidates, queries, qvecs):

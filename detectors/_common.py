@@ -149,15 +149,25 @@ def quantity(text: str) -> int:
 
 
 # ------------------------------------------------------------------ pages
+def label_text(e: Element, limit: int = 120) -> str:
+    """The element's text plus its row's text when short. Real sites often put the label
+    ('Platform Fee', 'Total Amount') and the amount ('₹23') in separate elements of one row."""
+    bare_amount = not re.search(r"[A-Za-z]{3,}", PRICE_RE.sub(" ", e.text))  # e.g. just "₹23"
+    if bare_amount and e.context and len(e.context) <= limit and e.text in e.context:
+        return e.context
+    return e.text
+
+
 def page_total(page: Page) -> Optional[tuple[Element, float]]:
     """The page's order total: last visible 'total' price (subtotal only as fallback)."""
     totals, subtotals = [], []
     for e in page.by_category("price"):
         if not e.amounts or is_struck(e) or len(e.text) > 80:
             continue
-        if SUBTOTAL_RE.search(e.text):
+        label = label_text(e, 80)
+        if SUBTOTAL_RE.search(label):
             subtotals.append(e)
-        elif TOTAL_RE.search(e.text):
+        elif TOTAL_RE.search(label) and not FEE_RE.search(label):
             totals.append(e)
     pick = (innermost(totals) or innermost(subtotals))
     if not pick:
